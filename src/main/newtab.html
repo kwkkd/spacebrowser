@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:;"
+    />
+    <title>새 탭</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f6f7fb;
+        --bg2: #eef1ff;
+        --card: rgba(255, 255, 255, 0.78);
+        --text: #1c1d22;
+        --muted: #737786;
+        --line: rgba(20, 24, 40, 0.08);
+        --accent: #5b5bd6;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #101116;
+          --bg2: #171a2a;
+          --card: rgba(28, 30, 40, 0.72);
+          --text: #f2f3f7;
+          --muted: #9aa0b4;
+          --line: rgba(255, 255, 255, 0.08);
+          --accent: #8b8bf5;
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(900px 520px at 18% -10%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 65%),
+          radial-gradient(700px 420px at 88% 8%, color-mix(in srgb, #0ea5e9 14%, transparent), transparent 60%),
+          linear-gradient(160deg, var(--bg), var(--bg2));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        user-select: none;
+      }
+      .wrap { width: min(720px, 84vw); transform: translateY(-4vh); }
+      .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 26px; }
+      .mark {
+        width: 46px; height: 46px; border-radius: 14px;
+        background: linear-gradient(135deg, #6d6df1, #2cb1e8);
+        display: grid; place-items: center;
+        box-shadow: 0 10px 30px rgba(91, 91, 214, 0.35);
+      }
+      .mark svg { width: 28px; height: 28px; }
+      .brand h1 { font-size: 24px; margin: 0; letter-spacing: -0.02em; }
+      .brand p { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
+      .clock { margin-left: auto; text-align: right; }
+      .clock .time { font-size: 30px; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+      .clock .date { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+      form {
+        display: flex; align-items: center; gap: 12px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 14px 18px;
+        backdrop-filter: blur(18px);
+        box-shadow: 0 20px 60px rgba(15, 20, 40, 0.10);
+      }
+      form:focus-within { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+      form svg { width: 19px; height: 19px; color: var(--muted); flex: none; }
+      input {
+        flex: 1; border: 0; outline: 0; background: transparent;
+        font-size: 16px; color: var(--text);
+      }
+      input::placeholder { color: var(--muted); }
+      .hint { color: var(--muted); font-size: 12px; margin: 12px 4px 0; display: flex; gap: 8px; align-items: center; }
+      kbd {
+        font-family: inherit; font-size: 11px; padding: 2px 6px; border-radius: 6px;
+        border: 1px solid var(--line); background: color-mix(in srgb, var(--text) 5%, transparent);
+      }
+      .links { display: flex; gap: 10px; margin-top: 30px; flex-wrap: wrap; }
+      .links a {
+        display: flex; align-items: center; gap: 9px;
+        padding: 10px 14px; border-radius: 13px;
+        border: 1px solid var(--line);
+        background: color-mix(in srgb, var(--card) 70%, transparent);
+        color: var(--text); text-decoration: none; font-size: 13.5px;
+        transition: transform 0.12s ease, border-color 0.12s ease;
+      }
+      .links a:hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+      .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--c, #888); flex: none; }
+      footer {
+        position: fixed; left: 0; right: 0; bottom: 18px;
+        display: flex; justify-content: center; gap: 8px; align-items: center;
+        color: var(--muted); font-size: 12px;
+      }
+      .pulse { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 4px rgba(34,197,94,0.15); }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <ellipse cx="16" cy="16" rx="12" ry="5.4" transform="rotate(-28 16 16)" stroke="white" stroke-width="2.1" />
+            <circle cx="16" cy="16" r="4.2" fill="white" />
+            <circle cx="25.4" cy="8.6" r="2.3" fill="white" />
+          </svg>
+        </div>
+        <div>
+          <h1>SpaceBrowser</h1>
+          <p>사람과 AI 에이전트가 함께 쓰는 MCP 브라우저</p>
+        </div>
+        <div class="clock">
+          <div class="time" id="time">--:--</div>
+          <div class="date" id="date"></div>
+        </div>
+      </div>
+
+      <form id="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.2-3.2" stroke-linecap="round" />
+        </svg>
+        <input id="q" placeholder="검색하거나 주소를 입력하세요" autocomplete="off" spellcheck="false" autofocus />
+      </form>
+      <div class="hint">검색은 설정한 검색엔진으로 이동합니다 <kbd>Enter</kbd></div>
+
+      <div class="links">
+        <a href="https://www.google.com"><span class="dot" style="--c:#4285f4"></span>Google</a>
+        <a href="https://search.naver.com"><span class="dot" style="--c:#03c75a"></span>Naver</a>
+        <a href="https://github.com"><span class="dot" style="--c:#24292f"></span>GitHub</a>
+        <a href="https://www.youtube.com"><span class="dot" style="--c:#ff0033"></span>YouTube</a>
+        <a href="https://www.notion.so"><span class="dot" style="--c:#111111"></span>Notion</a>
+      </div>
+    </div>
+
+    <footer><span class="pulse"></span> MCP ready · <span id="mcp">--</span></footer>
+
+    <script>
+      const boot = __BOOTSTRAP__;
+      const searchBase = __SEARCH_URL__;
+      document.getElementById('mcp').textContent = boot.mcp;
+      const input = document.getElementById('q');
+      document.getElementById('search').addEventListener('submit', (event) => {
+        event.preventDefault();
+        const value = input.value.trim();
+        if (!value) return;
+        const looksLikeUrl = /^[a-z][a-z0-9+.-]*:/i.test(value) || /^[\w-]+(\.[\w-]+)+([/:?#].*)?$/.test(value) || /^localhost(:\d+)?([/?#].*)?$/i.test(value);
+        location.href = looksLikeUrl ? (value.includes('://') ? value : 'https://' + value) : searchBase + encodeURIComponent(value);
+      });
+      const updateClock = () => {
+        const now = new Date();
+        document.getElementById('time').textContent = now.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+        document.getElementById('date').textContent = now.toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' });
+      };
+      let clockTimer;
+      const scheduleClock = () => {
+        if (clockTimer) clearTimeout(clockTimer);
+        updateClock();
+        const now = new Date();
+        const untilNextMinute = 60000 - (now.getSeconds() * 1000 + now.getMilliseconds()) + 50;
+        clockTimer = setTimeout(scheduleClock, untilNextMinute);
+      };
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) scheduleClock();
+      });
+      window.addEventListener('pageshow', scheduleClock);
+      scheduleClock();
+    </script>
+  </body>
+</html>
