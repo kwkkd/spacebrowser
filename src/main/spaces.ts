@@ -95,6 +95,16 @@ function chromeUserAgent(): string {
   return `Mozilla/5.0 (${platform}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${chrome} Safari/537.36`;
 }
 
+function isGoogleAuthPage(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === 'https:' &&
+      (parsed.hostname === 'accounts.google.com' || parsed.hostname.endsWith('.accounts.google.com'));
+  } catch {
+    return false;
+  }
+}
+
 function sanitizeFilename(name: string): string {
   const cleaned = name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').trim();
   return cleaned || 'download';
@@ -445,6 +455,13 @@ export class SpaceManager {
     });
 
     wc.setWindowOpenHandler(({ url, disposition }) => {
+      // Google sign-in relies on window.opener to return the authentication
+      // result. Converting this popup into a detached tab breaks OAuth.
+      // Allow only Google's account-auth popup; unrelated popups stay under
+      // SpaceBrowser's controlled-tab policy below.
+      if (isGoogleAuthPage(tab.url) || isGoogleAuthPage(url)) {
+        return { action: 'allow' };
+      }
       if (/^(https?:|spacebrowser:)/i.test(url)) {
         const foreground = tab.spaceId !== 'personal' || disposition === 'foreground-tab';
         this.createTab(tab.spaceId, url, { activate: foreground });
