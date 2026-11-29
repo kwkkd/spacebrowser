@@ -300,6 +300,20 @@ export function SettingsPanel({ state, run, notify, onClose, onShowWelcome }: Pr
             label="게임용 치트키 감지"
             description="게임 페이지에서 등록된 문자열을 입력하면 spacebrowser-cheat 이벤트를 전달합니다."
           />
+          <Toggle
+            checked={state.settings.autoFillLogins}
+            onChange={(value) => updateSetting({ autoFillLogins: value })}
+            label="가져온 로그인 정보 자동 입력"
+            description="가져온 계정과 일치하는 로그인 페이지를 열면 아이디와 비밀번호만 입력합니다. 제출은 하지 않습니다."
+          />
+          <div className="button-row">
+            <button className="button subtle" onClick={() => void run({ type: 'auth', action: 'import-passwords' })}>
+              브라우저 비밀번호 CSV 가져오기
+            </button>
+          </div>
+          <div className="muted-line">
+            Chrome, Edge, Firefox의 비밀번호 내보내기 CSV를 지원합니다. 가져온 원본 CSV는 작업 후 직접 삭제하세요.
+          </div>
           <div className="field-row">
             <div className="field-label">치트키 목록</div>
             <div className="field-value stacked">

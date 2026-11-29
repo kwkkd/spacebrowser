@@ -15,6 +15,7 @@ const ALLOWED_TYPES = new Set([
   'downloads',
   'mcp',
   'update',
+  'auth',
   'settings',
   'external',
   'data',

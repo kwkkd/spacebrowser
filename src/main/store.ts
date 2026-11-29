@@ -1,4 +1,4 @@
-import { app } from 'electron';
+import { app, safeStorage } from 'electron';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
@@ -67,6 +67,7 @@ const DEFAULT_SETTINGS: Settings = {
   gamingMode: false,
   cheatKeysEnabled: true,
   cheatCodes: ['GODMODE', 'UNLOCK', 'NOCLIP'],
+  autoFillLogins: true,
 };
 
 interface SessionFile {
@@ -82,10 +83,61 @@ interface HistoryFile {
   items: HistoryEntry[];
 }
 
+interface CredentialRecord {
+  id: string;
+  origin: string;
+  username: string;
+  password: string;
+  importedAt: number;
+}
+
+interface CredentialFile {
+  items: Array<Omit<CredentialRecord, 'username' | 'password'> & { username: string; password: string }>;
+}
+
+function parseCsvLine(line: string): string[] {
+  const values: string[] = [];
+  let value = '';
+  let quoted = false;
+  for (let index = 0; index < line.length; index += 1) {
+    const char = line[index];
+    if (char === '"') {
+      if (quoted && line[index + 1] === '"') {
+        value += '"';
+        index += 1;
+      } else quoted = !quoted;
+    } else if (char === ',' && !quoted) {
+      values.push(value);
+      value = '';
+    } else value += char;
+  }
+  values.push(value);
+  return values.map((item) => item.trim());
+}
+
+function parseCredentialCsv(csv: string): Array<{ origin: string; username: string; password: string }> {
+  const lines = csv.replace(/^\uFEFF/, '').split(/\r?\n/).filter((line) => line.trim());
+  if (lines.length < 2) return [];
+  const headers = parseCsvLine(lines[0]).map((header) => header.toLowerCase().replace(/[ _-]/g, ''));
+  const indexOf = (...names: string[]) => names.map((name) => headers.indexOf(name)).find((index) => index >= 0) ?? -1;
+  const urlIndex = indexOf('url', 'origin', 'website');
+  const usernameIndex = indexOf('username', 'user', 'login');
+  const passwordIndex = indexOf('password', 'pass');
+  if (urlIndex < 0 || usernameIndex < 0 || passwordIndex < 0) return [];
+  return lines.slice(1).flatMap((line) => {
+    const values = parseCsvLine(line);
+    const origin = values[urlIndex] ?? '';
+    const username = values[usernameIndex] ?? '';
+    const password = values[passwordIndex] ?? '';
+    return origin && password ? [{ origin, username, password }] : [];
+  });
+}
+
 export class Store {
   readonly settings = new JsonFile<Settings>('settings.json', DEFAULT_SETTINGS);
   private readonly bookmarks = new JsonFile<BookmarkFile>('bookmarks.json', { items: [] });
   private readonly history = new JsonFile<HistoryFile>('history.json', { items: [] });
+  private readonly credentials = new JsonFile<CredentialFile>('credentials.json', { items: [] });
   private readonly session = new JsonFile<SessionFile>('session.json', {
     personalTabs: [],
     activeIndex: 0,
@@ -156,6 +208,52 @@ export class Store {
     this.history.set({ items: [] });
   }
 
+  importCredentials(csv: string): number {
+    if (!safeStorage.isEncryptionAvailable()) throw new Error('이 운영체제의 보안 저장소를 사용할 수 없습니다');
+    const imported = parseCredentialCsv(csv);
+    if (imported.length === 0) throw new Error('지원되는 로그인 CSV 형식을 찾지 못했습니다');
+    const next = [...this.credentials.get().items];
+    for (const item of imported) {
+      const origin = normalizeCredentialOrigin(item.origin);
+      const existing = next.find((entry) => entry.origin === origin && entry.username === item.username);
+      const encrypted = {
+        id: existing?.id ?? randomUUID(),
+        origin,
+        username: safeStorage.encryptString(item.username).toString('base64'),
+        password: safeStorage.encryptString(item.password).toString('base64'),
+        importedAt: Date.now(),
+      };
+      if (existing) next[next.indexOf(existing)] = encrypted;
+      else next.push(encrypted);
+    }
+    this.credentials.set({ items: next.slice(-1000) });
+    return imported.length;
+  }
+
+  credentialsFor(url: string): CredentialRecord[] {
+    if (!safeStorage.isEncryptionAvailable()) return [];
+    let hostname = '';
+    try {
+      hostname = new URL(url).hostname;
+    } catch {
+      return [];
+    }
+    return this.credentials.get().items.flatMap((item) => {
+      if (!item.origin.includes(hostname)) return [];
+      try {
+        return [{
+          id: item.id,
+          origin: item.origin,
+          username: safeStorage.decryptString(Buffer.from(item.username, 'base64')),
+          password: safeStorage.decryptString(Buffer.from(item.password, 'base64')),
+          importedAt: item.importedAt,
+        }];
+      } catch {
+        return [];
+      }
+    });
+  }
+
   getSession(): SessionFile {
     return this.session.get();
   }
@@ -168,7 +266,16 @@ export class Store {
     this.settings.saveNow();
     this.bookmarks.saveNow();
     this.history.saveNow();
+    this.credentials.saveNow();
     this.session.saveNow();
+  }
+}
+
+function normalizeCredentialOrigin(value: string): string {
+  try {
+    return new URL(/^[a-z]+:\/\//i.test(value) ? value : `https://${value}`).hostname;
+  } catch {
+    return value.trim().toLowerCase();
   }
 }
 

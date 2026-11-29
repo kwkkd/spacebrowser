@@ -1,6 +1,7 @@
 import {
   app,
   BrowserWindow,
+  dialog,
   Menu,
   powerSaveBlocker,
   session,
@@ -11,6 +12,7 @@ import {
 } from 'electron';
 import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import type {
   Command,
@@ -368,6 +370,7 @@ export class SpaceManager {
       }
       this.broadcast();
       this.saveSessionSoon();
+      void this.autofillLogin(tab);
     });
 
     wc.on('did-navigate', (_event, url) => {
@@ -963,6 +966,10 @@ export class SpaceManager {
         this.broadcast();
         return true;
       }
+      case 'auth': {
+        if (command.action === 'import-passwords') return this.importPasswords();
+        return false;
+      }
       case 'external': {
         if (command.url) void shell.openExternal(command.url);
         return true;
@@ -1090,6 +1097,48 @@ export class SpaceManager {
       )
       .catch(() => undefined);
     this.window.webContents.send('sb:event', { type: 'toast', message: `치트키 ${code} 활성화` });
+  }
+
+  private async importPasswords(): Promise<number> {
+    const result = await dialog.showOpenDialog(this.window, {
+      title: '브라우저 로그인 CSV 가져오기',
+      properties: ['openFile'],
+      filters: [{ name: 'Login CSV', extensions: ['csv'] }],
+    });
+    if (result.canceled || result.filePaths.length === 0) return 0;
+    const csv = await readFile(result.filePaths[0], 'utf8');
+    const count = this.store.importCredentials(csv);
+    this.window.webContents.send('sb:event', { type: 'toast', message: `${count}개 로그인 정보를 안전하게 가져왔습니다` });
+    return count;
+  }
+
+  private async autofillLogin(tab: Tab): Promise<void> {
+    if (!this.store.settings.get().autoFillLogins || !/^https?:/i.test(tab.url)) return;
+    const credential = this.store.credentialsFor(tab.url)[0];
+    if (!credential) return;
+    const username = JSON.stringify(credential.username);
+    const password = JSON.stringify(credential.password);
+    await tab.view.webContents
+      .executeJavaScript(
+        `(() => {
+          if (window.__spacebrowserAutofilled) return false;
+          const password = document.querySelector('input[type="password"]');
+          const username = document.querySelector('input[autocomplete="username"], input[type="email"], input[name*="user" i], input[name*="login" i]');
+          if (!password || !username) return false;
+          const set = (element, value) => {
+            const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+            setter?.call(element, value);
+            element.dispatchEvent(new Event('input', { bubbles: true }));
+            element.dispatchEvent(new Event('change', { bubbles: true }));
+          };
+          if (!username.value) set(username, ${username});
+          if (!password.value) set(password, ${password});
+          window.__spacebrowserAutofilled = true;
+          return true;
+        })()`,
+        true,
+      )
+      .catch(() => undefined);
   }
 
   openNewTab(url?: string): void {

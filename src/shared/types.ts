@@ -69,6 +69,7 @@ export interface Settings {
   gamingMode: boolean;
   cheatKeysEnabled: boolean;
   cheatCodes: string[];
+  autoFillLogins: boolean;
 }
 
 export interface AppInfo {
@@ -122,6 +123,7 @@ export type Command =
   | { type: 'downloads'; action: 'open' | 'reveal' | 'remove'; id?: string }
   | { type: 'mcp'; action: 'restart' | 'newToken' }
   | { type: 'update'; action: 'check' }
+  | { type: 'auth'; action: 'import-passwords' }
   | { type: 'settings'; patch: Partial<Settings> }
   | { type: 'external'; url: string }
   | { type: 'data'; action: 'openFolder' }

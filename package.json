@@ -1,7 +1,7 @@
 {
   "name": "spacebrowser",
   "productName": "SpaceBrowser",
-  "version": "0.3.1",
+  "version": "0.3.3",
   "description": "An AI-agent-first desktop browser that you can drive over MCP.",
   "main": "dist/main/index.js",
   "bin": {

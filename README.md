@@ -50,6 +50,7 @@ SpaceBrowser는 사람과 AI 에이전트가 같은 브라우저를 함께 쓰�
 - **클라우드 게임 모드**: 설정에서 켜면 게임 중 디스플레이 절전을 막고, 툴바의 `게임 시작` 버튼으로 즉시 전체화면에 들어갑니다.
 - **게임 입력 지원**: HTML5 게임의 전체화면·Pointer Lock·게임패드·미디어 권한을 허용하며, `F11`로 브라우저 전체화면을 전환합니다.
 - **게임용 치트키**: Gaming Mode에서 `GODMODE`, `UNLOCK`, `NOCLIP` 같은 등록 문자열을 입력하면 게임 페이지에 `spacebrowser-cheat` 이벤트와 `SPACEBROWSER_CHEAT` 메시지를 전달합니다. 설정에서 치트키 감지와 목록을 변경할 수 있습니다.
+- **브라우저 로그인 정보 가져오기**: Chrome·Edge·Firefox에서 내보낸 비밀번호 CSV를 설정에서 가져오면 운영체제 보안 저장소로 암호화하고, 일치하는 로그인 페이지에 아이디와 비밀번호를 자동 입력합니다. 보안을 위해 로그인 제출은 자동으로 하지 않습니다.
 - **자동 업데이트**: 패키징된 앱은 시작 후와 6시간마다 GitHub Releases를 확인하고, 새 버전을 백그라운드에서 다운로드한 뒤 다음 종료 시 설치합니다. 설정 화면에서 수동 확인도 할 수 있습니다.
 - `Ctrl/Cmd+L`, `Ctrl/Cmd+T`, `Ctrl/Cmd+W`, `Ctrl+Shift+Tab` 등 일반 브라우저 단축키.
 
@@ -79,8 +80,8 @@ SpaceBrowser는 사람과 AI 에이전트가 같은 브라우저를 함께 쓰�
 **AppImage (설치 없이 실행)**
 
 ```bash
-chmod +x SpaceBrowser-0.3.1-linux-x86_64.AppImage
-./SpaceBrowser-0.3.1-linux-x86_64.AppImage
+chmod +x SpaceBrowser-0.3.3-linux-x86_64.AppImage
+./SpaceBrowser-0.3.3-linux-x86_64.AppImage
 ```
 
 > 일부 배포판에서 `SUID sandbox helper` 오류가 나면 `--no-sandbox`를 붙여 실행하세요. `chrome-sandbox` 권한을 `root:root 4755`로 맞추는 방법도 있습니다.
@@ -88,14 +89,14 @@ chmod +x SpaceBrowser-0.3.1-linux-x86_64.AppImage
 **Debian/Ubuntu 패키지**
 
 ```bash
-sudo apt install ./SpaceBrowser-0.3.1-linux-amd64.deb
+sudo apt install ./SpaceBrowser-0.3.3-linux-amd64.deb
 spacebrowser
 ```
 
 ### Windows
 
-- `SpaceBrowser-0.3.1-win-x64-portable.zip`을 풀고 `SpaceBrowser.exe`를 실행합니다.
-- NSIS 설치 파일(`SpaceBrowser-0.3.1-win-x64-setup.exe`)은 Windows 러너에서 `npm run dist:win`으로 만들 수 있습니다. 저장소의 GitHub Actions 워크플로가 태그 푸시 시 설치 파일을 자동으로 업로드합니다.
+- `SpaceBrowser-0.3.3-win-x64-portable.zip`을 풀고 `SpaceBrowser.exe`를 실행합니다.
+- NSIS 설치 파일(`SpaceBrowser-0.3.3-win-x64-setup.exe`)은 Windows 러너에서 `npm run dist:win`으로 만들 수 있습니다. 저장소의 GitHub Actions 워크플로가 태그 푸시 시 설치 파일을 자동으로 업로드합니다.
 
 > 서명되지 않은 빌드이므로 Windows SmartScreen이 경고를 표시할 수 있습니다. “추가 정보 → 실행”을 선택하세요.
 
@@ -215,7 +216,7 @@ browser_status를 호출해서 SpaceBrowser 상태를 알려줘.
 그다음 에이전트 Space를 만들고 example.com을 열어 스냅샷을 보여줘.
 ```
 
-정상이라면 `SpaceBrowser 0.3.1 · Chromium ...`, MCP 상태, Space/탭 목록이 반환됩니다.
+정상이라면 `SpaceBrowser 0.3.3 · Chromium ...`, MCP 상태, Space/탭 목록이 반환됩니다.
 
 ---
 
@@ -255,6 +256,12 @@ browser_status를 호출해서 SpaceBrowser 상태를 알려줘.
 ```
 
 `upload_file`, `save_screenshot`, `download_wait`는 각각 선택한 Space의 다운로드/업로드 경로를 사용합니다. `save_screenshot`은 `path`를 생략하면 다운로드 폴더에 저장합니다.
+
+### 기존 브라우저 로그인 정보
+
+설정의 **브라우저 비밀번호 CSV 가져오기**에서 Chrome, Edge 또는 Firefox가 내보낸 CSV를 선택할 수 있습니다. 비밀번호는 SpaceBrowser의 운영체제 보안 저장소로 암호화되어 `credentials.json`에 저장되며, 일치하는 사이트의 로그인 폼을 열면 자동 입력됩니다. 제출 버튼은 자동으로 누르지 않으므로 사용자가 내용을 확인한 뒤 직접 로그인할 수 있습니다.
+
+브라우저의 로그인 세션 쿠키는 브라우저와 운영체제에 따라 암호화되고 앱에 바인딩될 수 있어 데이터베이스를 단순 복사하는 방식으로 안정적으로 가져올 수 없습니다. 따라서 기존 브라우저에서 이미 로그인된 세션을 그대로 복사하는 기능은 제공하지 않으며, 비밀번호 CSV를 통한 명시적 가져오기 방식을 사용합니다. CSV에는 평문 비밀번호가 들어 있으므로 가져온 뒤 원본 파일을 직접 삭제하세요.
 
 ### 게임용 치트키 연동
 
@@ -310,7 +317,7 @@ Windows 설치 파일을 Linux에서 크로스빌드하려면 Wine이 필요합�
 
 ### 자동 업데이트 릴리스
 
-자동 업데이트는 GitHub Releases를 배포 채널로 사용합니다. `package.json`의 `build.publish`에 있는 `owner`와 `repo`를 실제 저장소로 맞춘 뒤, `v0.3.1`처럼 `v` 접두사가 붙은 태그를 푸시하면 GitHub Actions가 Linux AppImage/deb, Windows NSIS 설치 파일과 `latest.yml`/`latest-linux.yml` 메타데이터를 릴리스에 업로드합니다. 저장소의 Actions에 `contents: write` 권한과 기본 `GITHUB_TOKEN`이 필요합니다.
+자동 업데이트는 GitHub Releases를 배포 채널로 사용합니다. `package.json`의 `build.publish`에 있는 `owner`와 `repo`를 실제 저장소로 맞춘 뒤, `v0.3.3`처럼 `v` 접두사가 붙은 태그를 푸시하면 GitHub Actions가 Linux AppImage/deb, Windows NSIS 설치 파일과 `latest.yml`/`latest-linux.yml` 메타데이터를 릴리스에 업로드합니다. 저장소의 Actions에 `contents: write` 권한과 기본 `GITHUB_TOKEN`이 필요합니다.
 
 개발 모드와 테스트 실행에서는 업데이트 확인을 하지 않습니다. 설치된 앱에서만 동작하며, 서명되지 않은 Windows 빌드는 SmartScreen 경고가 표시될 수 있습니다. 이 프로젝트의 GitHub 저장소는 [`kwkkd/spacebrowser`](https://github.com/kwkkd/spacebrowser)입니다.
 
