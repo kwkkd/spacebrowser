@@ -33,6 +33,16 @@ export interface McpInfo {
   error?: string;
 }
 
+export interface AgentConnection {
+  id: 'claude' | 'cursor' | 'codex' | 'opencode';
+  label: string;
+  configured: boolean;
+  available?: boolean;
+  path: string;
+  mode: 'stdio';
+  error?: string;
+}
+
 export interface DownloadInfo {
   id: string;
   filename: string;
@@ -70,6 +80,7 @@ export interface Settings {
   cheatKeysEnabled: boolean;
   cheatCodes: string[];
   autoFillLogins: boolean;
+  autoConnectAgents: boolean;
 }
 
 export interface AppInfo {
@@ -88,6 +99,7 @@ export interface UIState {
   spaces: SpaceInfo[];
   activeSpaceId: string | null;
   mcp: McpInfo;
+  connections: AgentConnection[];
   downloads: DownloadInfo[];
   bookmarks: Bookmark[];
   history: HistoryEntry[];

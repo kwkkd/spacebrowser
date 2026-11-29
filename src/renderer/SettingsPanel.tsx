@@ -232,6 +232,20 @@ export function SettingsPanel({ state, run, notify, onClose, onShowWelcome }: Pr
               <Copy size={13} />
             </button>
           </div>
+          <div className="connection-list">
+            {state.connections.map((connection) => (
+              <div className="field-row" key={connection.id}>
+                <div className="field-label">{connection.label}</div>
+                <div className="field-value">
+                  <span className={`status-pill ${connection.configured ? 'on' : 'off'}`}>
+                    <span className="mcp-dot" />
+                    {connection.configured ? '자동 등록됨' : '등록 실패'}
+                  </span>
+                  {connection.error && <span className="row-desc">{connection.error}</span>}
+                </div>
+              </div>
+            ))}
+          </div>
         </section>
 
         <section className="card">
@@ -281,6 +295,12 @@ export function SettingsPanel({ state, run, notify, onClose, onShowWelcome }: Pr
             onChange={(value) => updateSetting({ launchAtLogin: value })}
             label="로그인 시 자동 실행"
             description="부팅하면 SpaceBrowser를 백그라운드에서 실행합니다."
+          />
+          <Toggle
+            checked={state.settings.autoConnectAgents}
+            onChange={(value) => updateSetting({ autoConnectAgents: value })}
+            label="AI 에이전트 자동 연결"
+            description="앱 실행 시 Claude, Cursor, Codex, OpenCode 설정에 MCP 브리지를 자동 등록합니다."
           />
           <Toggle
             checked={state.settings.allowEval}

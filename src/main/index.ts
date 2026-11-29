@@ -1,5 +1,6 @@
 import { app, Menu, protocol, session } from 'electron';
-import type { McpInfo } from '../shared/types';
+import type { AgentConnection, McpInfo } from '../shared/types';
+import { autoConnectAgents } from './agent-connect';
 import { Automation } from './automation/engine';
 import { registerIpc } from './ipc';
 import { runStdioBridge } from './mcp/bridge';
@@ -69,6 +70,7 @@ if (bridgeMode) {
 
       spaces = new SpaceManager(store);
       const automation = new Automation(spaces);
+      let connections: AgentConnection[] = [];
 
       mcp = new McpHttpServer(
         {
@@ -80,6 +82,7 @@ if (bridgeMode) {
         () => spaces?.broadcast(),
       );
       spaces.setMcpProvider(() => mcp?.info() ?? placeholder());
+      spaces.setConnectionProvider(() => connections);
       updater = new UpdateManager(() => spaces?.window);
       registerIpc(spaces, mcp, updater);
       updater.start();
@@ -88,6 +91,10 @@ if (bridgeMode) {
         await mcp.start();
       } catch (error) {
         console.error('[mcp] failed to start', error);
+      }
+      if (store.settings.get().autoConnectAgents) {
+        connections = autoConnectAgents();
+        spaces.setConnectionProvider(() => connections);
       }
       spaces.broadcast();
 

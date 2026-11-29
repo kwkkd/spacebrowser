@@ -40,6 +40,7 @@ SpaceBrowser는 사람과 AI 에이전트가 같은 브라우저를 함께 쓰�
 - 한국어 UI, 라이트/다크 테마, Space 탭 바, 주소창 자동완성, 북마크·방문 기록.
 - 새 탭 페이지(`spacebrowser://newtab`), 검색엔진 선택, 로그인 시 자동 실행 옵션.
 - 설정 화면에서 MCP 상태·호출 수·토큰을 확인하고, Claude Code/Cursor/Codex/OpenCode용 설정 스니펫을 복사할 수 있습니다.
+- **에이전트 자동 연결**: 기본적으로 앱 시작 시 Claude, Cursor, Codex, OpenCode의 MCP 설정에 로컬 stdio 브리지를 자동 등록합니다. 기존 설정은 `.bak`으로 백업하며, 토큰은 에이전트 설정 파일에 저장하지 않습니다.
 - **찾기 바**(`Ctrl+F`): 페이지 내 검색, 매치 수 표시, 이전/다음 이동.
 - **줌 컨트롤**: 툴바 배율 칩과 `Ctrl++`/`Ctrl+-`/`Ctrl+0`, 탭별 배율 유지.
 - **탭 우클릭 메뉴**: 탭 복제, 닫기, 다른 탭 모두 닫기, 닫은 탭 다시 열기, Personal로 이동.
@@ -81,8 +82,8 @@ SpaceBrowser는 사람과 AI 에이전트가 같은 브라우저를 함께 쓰�
 **AppImage (설치 없이 실행)**
 
 ```bash
-chmod +x SpaceBrowser-0.3.3-linux-x86_64.AppImage
-./SpaceBrowser-0.3.3-linux-x86_64.AppImage
+chmod +x SpaceBrowser-0.3.5-linux-x86_64.AppImage
+./SpaceBrowser-0.3.5-linux-x86_64.AppImage
 ```
 
 > 일부 배포판에서 `SUID sandbox helper` 오류가 나면 `--no-sandbox`를 붙여 실행하세요. `chrome-sandbox` 권한을 `root:root 4755`로 맞추는 방법도 있습니다.
@@ -90,20 +91,22 @@ chmod +x SpaceBrowser-0.3.3-linux-x86_64.AppImage
 **Debian/Ubuntu 패키지**
 
 ```bash
-sudo apt install ./SpaceBrowser-0.3.3-linux-amd64.deb
+sudo apt install ./SpaceBrowser-0.3.5-linux-amd64.deb
 spacebrowser
 ```
 
 ### Windows
 
-- `SpaceBrowser-0.3.3-win-x64-portable.zip`을 풀고 `SpaceBrowser.exe`를 실행합니다.
-- NSIS 설치 파일(`SpaceBrowser-0.3.3-win-x64-setup.exe`)은 Windows 러너에서 `npm run dist:win`으로 만들 수 있습니다. 저장소의 GitHub Actions 워크플로가 태그 푸시 시 설치 파일을 자동으로 업로드합니다.
+- `SpaceBrowser-0.3.5-win-x64-portable.zip`을 풀고 `SpaceBrowser.exe`를 실행합니다.
+- NSIS 설치 파일(`SpaceBrowser-0.3.5-win-x64-setup.exe`)은 Windows 러너에서 `npm run dist:win`으로 만들 수 있습니다. 저장소의 GitHub Actions 워크플로가 태그 푸시 시 설치 파일을 자동으로 업로드합니다.
 
 > 서명되지 않은 빌드이므로 Windows SmartScreen이 경고를 표시할 수 있습니다. “추가 정보 → 실행”을 선택하세요.
 
 ### 첫 실행
 
 앱을 실행하면 Personal Space와 새 탭이 열립니다. 우측 상단의 **설정(⚙)** 에서 MCP 서버 상태, 엔드포인트, 토큰을 확인할 수 있습니다. 첫 실행 시 `mcp.json`이 생성됩니다.
+
+새 설치에서는 **AI 에이전트 자동 연결**이 기본 활성화되어 있습니다. SpaceBrowser가 실행될 때 각 에이전트 설정 파일에 `spacebrowser` 로컬 MCP 브리지를 등록하고, 설정 화면에서 등록 상태를 보여줍니다. 설정 파일을 변경한 뒤에는 해당 AI 에이전트를 한 번 재시작해야 새 MCP 서버 목록을 읽습니다. AI 에이전트 계정 로그인이나 GitHub 인증 자체는 각 프로그램의 보안 정책상 SpaceBrowser가 대신 수행하지 않습니다.
 
 - Linux: `~/.config/SpaceBrowser/mcp.json`
 - Windows: `%APPDATA%\SpaceBrowser\mcp.json`
@@ -217,7 +220,7 @@ browser_status를 호출해서 SpaceBrowser 상태를 알려줘.
 그다음 에이전트 Space를 만들고 example.com을 열어 스냅샷을 보여줘.
 ```
 
-정상이라면 `SpaceBrowser 0.3.3 · Chromium ...`, MCP 상태, Space/탭 목록이 반환됩니다.
+정상이라면 `SpaceBrowser 0.3.5 · Chromium ...`, MCP 상태, Space/탭 목록이 반환됩니다.
 
 ---
 

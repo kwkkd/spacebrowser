@@ -68,6 +68,7 @@ const DEFAULT_SETTINGS: Settings = {
   cheatKeysEnabled: true,
   cheatCodes: ['GODMODE', 'UNLOCK', 'NOCLIP'],
   autoFillLogins: true,
+  autoConnectAgents: true,
 };
 
 interface SessionFile {

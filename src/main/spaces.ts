@@ -15,6 +15,7 @@ import { existsSync, mkdirSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import type {
+  AgentConnection,
   Command,
   DownloadInfo,
   McpInfo,
@@ -134,6 +135,7 @@ export class SpaceManager {
     token: '',
     calls: 0,
   });
+  private connectionProvider: () => AgentConnection[] = () => [];
 
   constructor(private readonly store: Store) {
     this.window = new BrowserWindow({
@@ -175,6 +177,10 @@ export class SpaceManager {
 
   setMcpProvider(provider: () => McpInfo): void {
     this.mcpProvider = provider;
+  }
+
+  setConnectionProvider(provider: () => AgentConnection[]): void {
+    this.connectionProvider = provider;
   }
 
   private applyGamingMode(enabled: boolean): void {
@@ -766,6 +772,7 @@ export class SpaceManager {
       spaces: [...this.spaces.values()].map((space) => this.spaceInfo(space)),
       activeSpaceId: this.activeSpaceId,
       mcp: this.mcpProvider(),
+      connections: this.connectionProvider(),
       downloads: [...this.downloads.values()].sort((a, b) => b.startedAt - a.startedAt),
       bookmarks: this.store.listBookmarks(),
       history: this.store.listHistory().slice(0, 300),
