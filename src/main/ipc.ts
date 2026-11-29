@@ -28,7 +28,8 @@ const ALLOWED_TYPES = new Set([
 export function registerIpc(spaces: SpaceManager, mcp: McpHttpServer, updater: UpdateManager): void {
   ipcMain.handle('sb:get-state', () => spaces.uiState());
 
-  ipcMain.handle('sb:cmd', async (_event, raw: unknown) => {
+  ipcMain.handle('sb:cmd', async (event, raw: unknown) => {
+    if (event.sender !== spaces.window.webContents) throw new Error('Unauthorized renderer');
     const command = raw as Command;
     if (!command || typeof command !== 'object' || !ALLOWED_TYPES.has(command.type)) {
       throw new Error('Invalid command');

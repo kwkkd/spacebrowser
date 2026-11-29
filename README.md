@@ -51,6 +51,7 @@ SpaceBrowser는 사람과 AI 에이전트가 같은 브라우저를 함께 쓰�
 - **게임 입력 지원**: HTML5 게임의 전체화면·Pointer Lock·게임패드·미디어 권한을 허용하며, `F11`로 브라우저 전체화면을 전환합니다.
 - **게임용 치트키**: Gaming Mode에서 `GODMODE`, `UNLOCK`, `NOCLIP` 같은 등록 문자열을 입력하면 게임 페이지에 `spacebrowser-cheat` 이벤트와 `SPACEBROWSER_CHEAT` 메시지를 전달합니다. 설정에서 치트키 감지와 목록을 변경할 수 있습니다.
 - **브라우저 로그인 정보 가져오기**: Chrome·Edge·Firefox에서 내보낸 비밀번호 CSV를 설정에서 가져오면 운영체제 보안 저장소로 암호화하고, 일치하는 로그인 페이지에 아이디와 비밀번호를 자동 입력합니다. 보안을 위해 로그인 제출은 자동으로 하지 않습니다.
+- **보안 기본값**: 페이지 JavaScript 평가, 카메라·마이크·MIDI·알림 권한은 기본적으로 차단합니다. MCP 인증 토큰은 `Authorization: Bearer` 헤더로만 전달되며 URL 쿼리에는 허용하지 않습니다.
 - **자동 업데이트**: 패키징된 앱은 시작 후와 6시간마다 GitHub Releases를 확인하고, 새 버전을 백그라운드에서 다운로드한 뒤 다음 종료 시 설치합니다. 설정 화면에서 수동 확인도 할 수 있습니다.
 - `Ctrl/Cmd+L`, `Ctrl/Cmd+T`, `Ctrl/Cmd+W`, `Ctrl+Shift+Tab` 등 일반 브라우저 단축키.
 

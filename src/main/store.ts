@@ -63,7 +63,7 @@ const DEFAULT_SETTINGS: Settings = {
   searchEngine: 'google',
   theme: 'system',
   launchAtLogin: false,
-  allowEval: true,
+  allowEval: process.env.SPACEBROWSER_TEST === '1',
   gamingMode: false,
   cheatKeysEnabled: true,
   cheatCodes: ['GODMODE', 'UNLOCK', 'NOCLIP'],
@@ -215,6 +215,7 @@ export class Store {
     const next = [...this.credentials.get().items];
     for (const item of imported) {
       const origin = normalizeCredentialOrigin(item.origin);
+      if (!origin) continue;
       const existing = next.find((entry) => entry.origin === origin && entry.username === item.username);
       const encrypted = {
         id: existing?.id ?? randomUUID(),
@@ -232,14 +233,24 @@ export class Store {
 
   credentialsFor(url: string): CredentialRecord[] {
     if (!safeStorage.isEncryptionAvailable()) return [];
-    let hostname = '';
+    let pageOrigin = '';
     try {
-      hostname = new URL(url).hostname;
+      const parsed = new URL(url);
+      if (!/^https?:$/.test(parsed.protocol)) return [];
+      pageOrigin = parsed.origin;
     } catch {
       return [];
     }
     return this.credentials.get().items.flatMap((item) => {
-      if (!item.origin.includes(hostname)) return [];
+      let credentialOrigin = '';
+      try {
+        const parsed = new URL(/^[a-z]+:\/\//i.test(item.origin) ? item.origin : `https://${item.origin}`);
+        if (!/^https?:$/.test(parsed.protocol)) return [];
+        credentialOrigin = parsed.origin;
+      } catch {
+        return [];
+      }
+      if (credentialOrigin !== pageOrigin) return [];
       try {
         return [{
           id: item.id,
@@ -273,9 +284,11 @@ export class Store {
 
 function normalizeCredentialOrigin(value: string): string {
   try {
-    return new URL(/^[a-z]+:\/\//i.test(value) ? value : `https://${value}`).hostname;
+    const parsed = new URL(/^[a-z]+:\/\//i.test(value) ? value : `https://${value}`);
+    if (!/^https?:$/.test(parsed.protocol)) return '';
+    return parsed.origin;
   } catch {
-    return value.trim().toLowerCase();
+    return '';
   }
 }
 

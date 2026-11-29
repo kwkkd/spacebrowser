@@ -98,6 +98,14 @@ async function main() {
     assert.equal(unauthorized.status, 401, 'requests without a token must be rejected');
     console.log('PASS  token authentication rejects unauthenticated requests');
 
+    const queryToken = await fetch(`http://127.0.0.1:${port}/mcp?token=${encodeURIComponent(config.token)}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list' }),
+    });
+    assert.equal(queryToken.status, 401, 'tokens in query strings must be rejected');
+    console.log('PASS  query-string token authentication rejected');
+
     const blockedHost = await new Promise((resolve, reject) => {
       const req = httpRequest(
         { host: '127.0.0.1', port, path: '/health', headers: { Host: 'evil.example' } },

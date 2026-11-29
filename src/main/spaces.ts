@@ -83,10 +83,7 @@ const ALLOWED_PERMISSIONS = new Set([
   'clipboard-read',
   'clipboard-sanitized-write',
   'fullscreen',
-  'notifications',
   'pointerLock',
-  'media',
-  'midi',
 ]);
 
 function chromeUserAgent(): string {

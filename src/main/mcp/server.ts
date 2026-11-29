@@ -114,7 +114,6 @@ export class McpHttpServer {
   }
 
   private cors(res: ServerResponse): void {
-    res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
     res.setHeader(
       'Access-Control-Allow-Headers',
@@ -129,12 +128,10 @@ export class McpHttpServer {
     res.end(JSON.stringify(payload));
   }
 
-  private authorized(req: IncomingMessage, url: URL): boolean {
+  private authorized(req: IncomingMessage): boolean {
     const header = req.headers.authorization ?? '';
     const bearer = header.toLowerCase().startsWith('bearer ') ? header.slice(7).trim() : '';
-    const token = bearer || (typeof req.headers['x-spacebrowser-token'] === 'string'
-      ? req.headers['x-spacebrowser-token']
-      : '') || url.searchParams.get('token') || '';
+    const token = bearer;
     const expected = this.config.token;
     if (token.length !== expected.length) return false;
     try {
@@ -188,7 +185,7 @@ export class McpHttpServer {
       return;
     }
 
-    if (!this.authorized(req, url)) {
+    if (!this.authorized(req)) {
       this.json(res, 401, {
         jsonrpc: '2.0',
         error: { code: -32001, message: 'Invalid or missing SpaceBrowser MCP token.' },
